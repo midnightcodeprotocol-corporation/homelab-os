@@ -21,7 +21,7 @@ Homelab OS is an open-source, self-hosted, all-in-one homelab management and con
 
 1. Clone the repository and copy `.env.example` to `.env`:
    ```bash
-   git clone <YOUR_REPO_URL>
+   git clone https://github.com/midnightcodeprotocol-corporation/homelab-os.git
    cd homelab-os
    cp .env.example .env
    ```
