@@ -1,0 +1,386 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { FileUp, Network, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
+import {
+  createNetworkDevice,
+  deleteNetworkDevice,
+  fetchNetworkTopology,
+  importNetworkYaml,
+  type NetworkDevice,
+} from '../services/api';
+import type { UserProfile } from '../types/system';
+
+export function NetworkPage({ user }: { user: UserProfile }) {
+  const [devices, setDevices] = useState<NetworkDevice[]>([]);
+  const [discovered, setDiscovered] = useState<
+    Array<{
+      ip_address: string;
+      services: Array<{ name: string; url: string; status: string; planned: boolean }>;
+    }>
+  >([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [yamlText, setYamlText] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const [slug, setSlug] = useState('');
+  const [name, setName] = useState('');
+  const [ipAddress, setIpAddress] = useState('');
+  const [macAddress, setMacAddress] = useState('');
+  const [deviceType, setDeviceType] = useState('server');
+  const [parentSlug, setParentSlug] = useState('');
+  const [probePort, setProbePort] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const canManage = user.role === 'owner' || user.role === 'admin';
+
+  async function load() {
+    setLoading(true);
+    try {
+      const res = await fetchNetworkTopology();
+      setDevices(res.devices);
+      setDiscovered(res.discovered_hosts);
+      setError(null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load network topology');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function handleAdd(e: FormEvent) {
+    e.preventDefault();
+    if (!canManage) return;
+    setError(null);
+    try {
+      await createNetworkDevice(
+        {
+          slug: slug.trim(),
+          name: name.trim(),
+          ip_address: ipAddress.trim(),
+          mac_address: macAddress.trim(),
+          device_type: deviceType,
+          parent_slug: parentSlug.trim(),
+          probe_port: probePort ? Number(probePort) : null,
+          is_gateway: deviceType === 'router',
+          notes: notes.trim(),
+        },
+        user.csrf_token,
+      );
+      setShowAdd(false);
+      setSlug('');
+      setName('');
+      setIpAddress('');
+      setMacAddress('');
+      setNotes('');
+      setNotice('Network device added.');
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to add device');
+    }
+  }
+
+  async function handleImport(e: FormEvent) {
+    e.preventDefault();
+    if (!canManage || !yamlText.trim()) return;
+    setError(null);
+    try {
+      const res = await importNetworkYaml(yamlText, user.csrf_token);
+      setNotice(`Imported ${res.imported} network device(s).`);
+      setShowImport(false);
+      setYamlText('');
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Import failed');
+    }
+  }
+
+  async function handleDelete(dev: NetworkDevice) {
+    if (!canManage || !window.confirm(`Delete device "${dev.name}"?`)) return;
+    try {
+      await deleteNetworkDevice(dev.id, user.csrf_token);
+      setDevices((prev) => prev.filter((d) => d.id !== dev.id));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Delete failed');
+    }
+  }
+
+  const childrenMap = devices.reduce<Record<string, NetworkDevice[]>>((acc, d) => {
+    const key = d.parent_slug || '__root__';
+    (acc[key] ??= []).push(d);
+    return acc;
+  }, {});
+
+  function renderTree(parentKey: string, depth = 0) {
+    const nodes = childrenMap[parentKey] ?? [];
+    if (nodes.length === 0) return null;
+    return (
+      <div className={depth > 0 ? 'ml-5 pl-4 border-l border-border space-y-2' : 'space-y-2'}>
+        {nodes.map((n) => (
+          <div key={n.slug} className="space-y-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated/60 px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                    n.online === true
+                      ? 'bg-emerald-400'
+                      : n.online === false
+                        ? 'bg-rose-500'
+                        : 'bg-slate-400'
+                  }`}
+                />
+                <span className="font-medium text-sm truncate">{n.name}</span>
+                <Badge variant="neutral">{n.device_type}</Badge>
+                {n.ip_address && (
+                  <span className="text-xs font-mono text-muted">{n.ip_address}</span>
+                )}
+              </div>
+              {n.services.length > 0 && (
+                <span className="text-xs text-muted">{n.services.length} service(s)</span>
+              )}
+            </div>
+            {renderTree(n.slug, depth + 1)}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Network &amp; Topology</h1>
+          <p className="text-sm text-muted mt-1">
+            Device hierarchy, IP/MAC inventory, and discovered service endpoints.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => void load()} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </Button>
+          {canManage && (
+            <>
+              <Button variant="secondary" onClick={() => { setShowImport((v) => !v); setShowAdd(false); }}>
+                <FileUp className="h-4 w-4" />
+                <span>Import YAML</span>
+              </Button>
+              <Button onClick={() => { setShowAdd((v) => !v); setShowImport(false); }}>
+                <Plus className="h-4 w-4" />
+                <span>Add Device</span>
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {notice && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-sm text-emerald-200">
+          {notice}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-sm text-rose-200">
+          {error}
+        </div>
+      )}
+
+      {showImport && canManage && (
+        <Card title="Import Legacy network.yaml">
+          <form onSubmit={handleImport} className="space-y-3">
+            <textarea
+              rows={7}
+              required
+              value={yamlText}
+              onChange={(e) => setYamlText(e.target.value)}
+              placeholder="- id: mikrotik&#10;  name: MikroTik RB750GL&#10;  ip: 192.168.88.1&#10;  type: router"
+              className="w-full rounded-xl border border-border bg-bg p-3 text-xs font-mono"
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setShowImport(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Import</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {showAdd && canManage && (
+        <Card title="Add Network Device">
+          <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">Slug ID</span>
+              <input
+                type="text"
+                required
+                pattern="^[a-z0-9-]+$"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="mikrotik"
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">Display Name</span>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">IP Address</span>
+              <input
+                type="text"
+                value={ipAddress}
+                onChange={(e) => setIpAddress(e.target.value)}
+                placeholder="192.168.88.1"
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">MAC Address</span>
+              <input
+                type="text"
+                value={macAddress}
+                onChange={(e) => setMacAddress(e.target.value)}
+                placeholder="AA:BB:CC:DD:EE:FF"
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">Type</span>
+              <select
+                value={deviceType}
+                onChange={(e) => setDeviceType(e.target.value)}
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              >
+                <option value="router">Router / Gateway</option>
+                <option value="switch">Switch</option>
+                <option value="wifi">Access Point</option>
+                <option value="server">Server / Hypervisor</option>
+                <option value="vm">VM</option>
+                <option value="ct">LXC Container</option>
+                <option value="cloud">Internet / Cloud</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">Parent Slug</span>
+              <input
+                type="text"
+                value={parentSlug}
+                onChange={(e) => setParentSlug(e.target.value)}
+                placeholder="mikrotik"
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">TCP Probe Port (optional)</span>
+              <input
+                type="number"
+                value={probePort}
+                onChange={(e) => setProbePort(e.target.value)}
+                placeholder="8006"
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-muted">Notes</span>
+              <input
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm"
+              />
+            </label>
+            <div className="sm:col-span-2 flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setShowAdd(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Save Device</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {!loading && devices.length === 0 && discovered.length === 0 ? (
+        <EmptyState
+          icon={<Network className="h-8 w-8" />}
+          title="No network devices configured"
+          description="Add devices manually or import your network.yaml topology."
+        />
+      ) : (
+        <>
+          {devices.length > 0 && (
+            <Card title="Topology Tree">{renderTree('__root__')}</Card>
+          )}
+
+          <Card title="IP &amp; MAC Inventory">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="text-xs uppercase text-muted border-b border-border">
+                  <tr>
+                    <th className="py-2 pr-4">Name</th>
+                    <th className="py-2 pr-4">Type</th>
+                    <th className="py-2 pr-4">IP Address</th>
+                    <th className="py-2 pr-4">MAC</th>
+                    <th className="py-2 pr-4">Notes</th>
+                    {canManage && <th className="py-2 text-right">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {devices.map((d) => (
+                    <tr key={d.id}>
+                      <td className="py-2.5 pr-4 font-medium">{d.name}</td>
+                      <td className="py-2.5 pr-4 text-xs uppercase text-muted">{d.device_type}</td>
+                      <td className="py-2.5 pr-4 font-mono text-xs">{d.ip_address || '—'}</td>
+                      <td className="py-2.5 pr-4 font-mono text-xs">{d.mac_address || '—'}</td>
+                      <td className="py-2.5 pr-4 text-xs text-muted">{d.notes}</td>
+                      {canManage && (
+                        <td className="py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(d)}
+                            className="p-1 text-muted hover:text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                  {discovered.map((dh) => (
+                    <tr key={dh.ip_address}>
+                      <td className="py-2.5 pr-4 text-muted">Discovered Host</td>
+                      <td className="py-2.5 pr-4 text-xs uppercase text-muted">service</td>
+                      <td className="py-2.5 pr-4 font-mono text-xs">{dh.ip_address}</td>
+                      <td className="py-2.5 pr-4 font-mono text-xs">—</td>
+                      <td className="py-2.5 pr-4 text-xs text-muted">
+                        {dh.services.map((s) => s.name).join(', ')}
+                      </td>
+                      {canManage && <td />}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
