@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { AdminPage } from './pages/AdminPage';
 import { AssistantPage } from './pages/AssistantPage';
@@ -8,7 +8,9 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DockerPage } from './pages/DockerPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { KioskPage } from './pages/KioskPage';
+import { LauncherPage } from './pages/LauncherPage';
 import { LoginPage } from './pages/LoginPage';
+import { getRouteForViewMode, useLauncherPrefs } from './stores/viewMode';
 import { MonitorPage } from './pages/MonitorPage';
 import { NetworkPage } from './pages/NetworkPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -47,6 +49,22 @@ const DEFAULT_SETTINGS: AppSettings = {
   show_notes_widget: true,
   show_shortcuts_widget: true,
 };
+
+function InitialViewRedirect() {
+  const { mode } = useLauncherPrefs();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === '/' && mode !== 'launcher') {
+      navigate(getRouteForViewMode(mode), { replace: true });
+    }
+    // Run only once on initial mount so manual navigation to "/" still works
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return null;
+}
 
 export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -147,7 +165,9 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <InitialViewRedirect />
       <Routes>
+        <Route path="/" element={<LauncherPage settings={settings} />} />
         <Route path="/kiosk" element={<KioskPage settings={settings} />} />
         <Route
           path="*"
@@ -155,7 +175,7 @@ export function App() {
             <AppLayout backendHealthy={backendHealthy} user={displayUser} onLogout={handleLogout}>
               <Routes>
                 <Route
-                  path="/"
+                  path="/dashboard"
                   element={
                     <DashboardPage
                       health={health}

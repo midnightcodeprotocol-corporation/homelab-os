@@ -19,9 +19,11 @@ import {
   Server,
   Settings,
   ShieldCheck,
+  Sparkles,
   Workflow,
   X,
 } from 'lucide-react';
+import { setViewMode } from '../stores/viewMode';
 import type { UserProfile } from '../types/system';
 
 interface AppLayoutProps {
@@ -32,7 +34,8 @@ interface AppLayoutProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/', label: 'Launcher', icon: Sparkles, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/services', label: 'Services', icon: Server },
   { to: '/integrations', label: 'Integrations', icon: Plug },
   { to: '/monitor', label: 'Monitor', icon: Activity },
@@ -55,11 +58,17 @@ export function AppLayout({ children, backendHealthy, user, onLogout }: AppLayou
 
   const navContent = (
     <nav className="flex flex-col gap-1 p-3">
-      {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+      {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}
-          onClick={() => setMobileOpen(false)}
+          end={Boolean(end)}
+          onClick={() => {
+            if (to === '/') setViewMode('launcher');
+            if (to === '/dashboard') setViewMode('classic');
+            if (to === '/kiosk') setViewMode('kiosk');
+            setMobileOpen(false);
+          }}
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
               isActive
@@ -83,7 +92,7 @@ export function AppLayout({ children, backendHealthy, user, onLogout }: AppLayou
           <Hexagon className="h-6 w-6 text-accent" />
           <span className="font-semibold tracking-tight text-base">Homelab OS</span>
           <span className="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-full bg-surface-elevated text-muted border border-border">
-            v2
+            v3
           </span>
         </div>
         <div className="flex-1 overflow-y-auto">{navContent}</div>

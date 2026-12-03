@@ -4,11 +4,17 @@ import {
   Activity,
   BookOpen,
   Cloud,
+  Cpu,
+  ExternalLink,
+  HardDrive,
+  Layers,
+  MemoryStick,
   Plus,
   Search,
   Server,
   Settings,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
@@ -19,11 +25,14 @@ import {
   createQuickNote,
   deleteQuickNote,
   fetchDashboardOverview,
+  fetchMonitorHosts,
   fetchQuickNotes,
   fetchServices,
   fetchWeather,
   fetchWidgets,
+  type MonitorHost,
 } from '../services/api';
+import { setViewMode } from '../stores/viewMode';
 import type {
   AppSettings,
   DashboardOverview,
@@ -48,7 +57,7 @@ const SHORTCUTS = [
   { to: '/services', label: 'Service Catalog', desc: 'Browse and probe services', icon: Server },
   { to: '/monitor', label: 'Node Monitor', desc: 'CPU, memory, disk & network', icon: Activity },
   { to: '/runbooks', label: 'Runbooks', desc: 'Operational procedures', icon: BookOpen },
-  { to: '/settings', label: 'Settings', desc: 'Theme, weather & preferences', icon: Settings },
+  { to: '/settings', label: 'Settings', desc: 'Theme, launcher & preferences', icon: Settings },
   { to: '/admin', label: 'Admin Panel', desc: 'Users, backups & audit logs', icon: ShieldCheck },
 ];
 
@@ -62,6 +71,7 @@ export function DashboardPage({
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState<WeatherOut | null>(null);
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const [hosts, setHosts] = useState<MonitorHost[]>([]);
   const [notes, setNotes] = useState<QuickNote[]>([]);
   const [favorites, setFavorites] = useState<ServiceItem[]>([]);
   const [widgets, setWidgets] = useState<WidgetResult[]>([]);
@@ -72,8 +82,8 @@ export function DashboardPage({
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -95,6 +105,7 @@ export function DashboardPage({
   useEffect(() => {
     if (error) return;
     fetchDashboardOverview().then(setOverview).catch(() => {});
+    fetchMonitorHosts().then(setHosts).catch(() => {});
     fetchServices({ favorite: true }).then(setFavorites).catch(() => {});
     fetchWidgets().then(setWidgets).catch(() => {});
     if (settings.show_weather_widget) {
@@ -103,7 +114,14 @@ export function DashboardPage({
     if (settings.show_notes_widget) {
       fetchQuickNotes().then(setNotes).catch(() => {});
     }
-  }, [error, settings.show_weather_widget, settings.show_notes_widget, settings.weather_enabled, settings.weather_lat, settings.weather_lon]);
+  }, [
+    error,
+    settings.show_weather_widget,
+    settings.show_notes_widget,
+    settings.weather_enabled,
+    settings.weather_lat,
+    settings.weather_lon,
+  ]);
 
   const canWriteNotes = ['owner', 'admin', 'operator'].includes(user.role);
 
@@ -156,288 +174,340 @@ export function DashboardPage({
     });
     hour = Number.parseInt(hStr, 10) || hour;
   } catch {
-    // Fallback to browser timezone if invalid timezone string
+    // Fallback
   }
 
   const greeting =
-    hour < 11
-      ? 'Good morning'
-      : hour < 15
-        ? 'Good afternoon'
-        : hour < 18
-          ? 'Good evening'
-          : 'Good night';
+    hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
-  const filteredShortcuts = SHORTCUTS.filter(
-    (s) =>
-      !searchQuery.trim() ||
-      s.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.desc.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const q = searchQuery.trim().toLowerCase();
+  const filteredFavorites = q
+    ? favorites.filter(
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.group_name.toLowerCase().includes(q) ||
+          s.description.toLowerCase().includes(q),
+      )
+    : favorites;
+
+  const filteredShortcuts = q
+    ? SHORTCUTS.filter(
+        (s) => s.label.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q),
+      )
+    : SHORTCUTS;
 
   return (
     <div className="space-y-6">
-      {/* Hero: Clock, Greeting & Weather */}
-      <div className="rounded-2xl border border-border bg-surface p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {greeting}, {user.username}
-          </p>
-          <div className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight font-mono">
-            {timeStr}
+      {/* Modern Hero Banner */}
+      <section className="rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-surface-elevated p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={health?.status === 'ok' ? 'ok' : 'error'}>
+              {health?.status === 'ok' ? 'System Healthy' : 'Backend Offline'}
+            </Badge>
+            <span className="text-xs font-mono text-muted">
+              {systemInfo?.version ? `v${systemInfo.version}` : 'v3'} · {settings.timezone}
+            </span>
           </div>
-          <p className="mt-1 text-sm text-muted">
-            {dateStr} · {settings.timezone}
-          </p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+            {greeting}, <span className="text-accent">{user.username}</span>
+          </h1>
+          <p className="text-sm text-muted">{dateStr}</p>
         </div>
 
-        {settings.show_weather_widget && (
-          <div className="flex items-center gap-4 rounded-xl border border-border bg-surface-elevated px-4 py-3 self-start lg:self-auto">
-            <Cloud className="h-7 w-7 text-accent shrink-0" />
-            {weather?.status === 'ok' && weather.temperature_c !== null ? (
+        <div className="flex flex-wrap items-center gap-4">
+          {settings.show_weather_widget && weather && weather.status === 'ok' && weather.temperature_c !== null && (
+            <div className="rounded-2xl border border-border bg-bg/70 px-4 py-3 flex items-center gap-3">
+              <Cloud className="h-5 w-5 text-accent" />
               <div>
-                <div className="text-2xl font-semibold">
+                <div className="text-base font-bold tabular-nums">
                   {Math.round(weather.temperature_c)}°C
                 </div>
-                <div className="text-xs text-muted">
-                  {weather.condition} · {weather.location}
-                </div>
+                <div className="text-[11px] text-muted">{weather.condition}</div>
               </div>
-            ) : (
-              <div>
-                <div className="text-sm font-medium">
-                  {weather?.status === 'error'
-                    ? 'Weather unavailable'
-                    : 'Weather not configured'}
-                </div>
-                <Link to="/settings" className="text-xs text-accent hover:underline">
-                  Configure Open-Meteo in Settings →
-                </Link>
-              </div>
-            )}
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-border bg-bg/70 px-5 py-3 text-right">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums">
+              {timeStr}
+            </div>
+            <Link
+              to="/"
+              onClick={() => setViewMode('launcher')}
+              className="inline-flex items-center gap-1 text-[11px] text-accent hover:underline mt-0.5"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>Open Launcher</span>
+            </Link>
           </div>
-        )}
-      </div>
+        </div>
+      </section>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
-          Backend API unreachable: {error}.
+        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+          Backend API unreachable: {error}
         </div>
       )}
 
-      {/* Search */}
+      {/* Search Bar */}
       <div className="relative">
-        <Search className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="h-4 w-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           ref={searchRef}
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Quick search modules and shortcuts... (press /)"
-          className="w-full rounded-xl border border-border bg-surface pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-accent"
+          placeholder="Filter favorite services and shortcuts... (press / to focus)"
+          aria-label="Filter favorite services and shortcuts"
+          className="w-full rounded-2xl border border-border bg-surface pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-accent"
         />
       </div>
 
-      {/* KPI Summary */}
+      {/* Bento KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <p className="text-xs uppercase tracking-wider text-muted">API Health</p>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-xl font-semibold">
-              {health ? health.status.toUpperCase() : 'OFFLINE'}
-            </span>
-            <Badge variant={health ? 'ok' : 'error'}>
-              {health?.database ?? 'disconnected'}
-            </Badge>
-          </div>
-        </Card>
-        <Card>
-          <p className="text-xs uppercase tracking-wider text-muted">Services</p>
-          <p className="mt-2 text-xl font-semibold">
-            {overview ? `${overview.services_online} / ${overview.services_total}` : '0 / 0'}
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <p className="text-xs uppercase tracking-wider text-muted">Services Online</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {overview ? `${overview.services_online} / ${overview.services_total}` : '—'}
           </p>
-          <p className="text-xs text-muted mt-0.5">
-            <Link to="/services" className="text-accent hover:underline">
-              Open Service Catalog →
-            </Link>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <p className="text-xs uppercase tracking-wider text-muted">Hosts Online</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {overview ? `${overview.hosts_online} / ${overview.hosts_total}` : '—'}
           </p>
-        </Card>
-        <Card>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <p className="text-xs uppercase tracking-wider text-muted">Active Widgets</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-accent">{widgets.length}</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5">
           <p className="text-xs uppercase tracking-wider text-muted">Quick Notes</p>
-          <p className="mt-2 text-xl font-semibold">{overview?.notes_count ?? notes.length}</p>
-          <p className="text-xs text-muted mt-0.5">Stored in {systemInfo?.database_backend ?? 'db'}</p>
-        </Card>
-        <Card>
-          <p className="text-xs uppercase tracking-wider text-muted">Audit Events</p>
-          <p className="mt-2 text-xl font-semibold">{overview?.audit_events_count ?? 0}</p>
-          <p className="text-xs text-muted mt-0.5">Security &amp; ops trail</p>
-        </Card>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {overview ? overview.notes_count : notes.length}
+          </p>
+        </div>
       </div>
 
-      {/* Favorite Services */}
-      {favorites.length > 0 && (
-        <Card
-          title="Favorite Services"
-          subtitle="Pinned from your Service Catalog"
-          action={
-            <Link to="/services" className="text-xs text-accent hover:underline">
-              View all →
-            </Link>
-          }
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {favorites.map((svc) => (
-              <a
-                key={svc.id}
-                href={svc.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-xl border border-border bg-surface-elevated/60 p-3 hover:border-accent/50 transition-colors"
-              >
-                <span
-                  className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                    svc.last_status === 'up'
-                      ? 'bg-emerald-400'
-                      : svc.last_status === 'down'
-                        ? 'bg-rose-500'
-                        : 'bg-amber-400'
-                  }`}
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{svc.name}</p>
-                  <p className="text-[11px] text-muted truncate">{svc.group_name}</p>
-                </div>
-              </a>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {/* Integration Widgets */}
-      {widgets.length > 0 && (
-        <Card
-          title="Integration Widgets"
-          subtitle="Live metrics from enabled adapters"
-          action={
-            <Link to="/integrations" className="text-xs text-accent hover:underline">
-              Manage →
-            </Link>
-          }
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {widgets.map((w) => (
-              <div
-                key={w.integration_id}
-                className="rounded-xl border border-border bg-surface-elevated/60 p-3.5 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium truncate">{w.name}</span>
-                  <Badge variant={w.status === 'ok' ? 'ok' : 'error'}>{w.status}</Badge>
-                </div>
-                {w.status === 'ok' && w.metrics.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    {w.metrics.map((m) => (
-                      <div key={m.label} className="rounded-lg bg-bg/60 px-2.5 py-1.5">
-                        <div className="text-[10px] uppercase text-muted">{m.label}</div>
-                        <div className="text-sm font-semibold">{m.value}</div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-rose-300 truncate">{w.error || 'No metrics'}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {/* Shortcuts & Quick Notes */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {settings.show_shortcuts_widget && (
+      {/* Main Bento Grid: Services + Hosts */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
           <Card
-            title="Quick Access"
-            subtitle="Core control center modules"
-            className="lg:col-span-2"
+            title="Pinned Services"
+            subtitle="Quick launch for your starred homelab apps"
+            action={
+              <Link to="/services" className="text-xs text-accent hover:underline">
+                View all
+              </Link>
+            }
           >
-            {filteredShortcuts.length === 0 ? (
+            {filteredFavorites.length === 0 ? (
               <EmptyState
-                title="No matching shortcuts"
-                description="Try clearing the search filter."
+                title={q ? 'No matching services' : 'No pinned services yet'}
+                description={
+                  q
+                    ? 'Try another filter keyword.'
+                    : 'Star services in the Service Catalog to pin them here.'
+                }
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {filteredShortcuts.map(({ to, label, desc, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="flex items-start gap-3 rounded-xl border border-border bg-surface-elevated/60 p-3.5 hover:border-accent/50 transition-colors"
+                {filteredFavorites.map((svc) => (
+                  <a
+                    key={svc.id}
+                    href={svc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group rounded-2xl border border-border bg-surface-elevated/60 hover:border-accent/60 p-4 flex items-center justify-between gap-3 transition-colors"
                   >
-                    <div className="p-2 rounded-lg bg-accent/15 text-accent">
-                      <Icon className="h-4 w-4" />
-                    </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{label}</p>
-                      <p className="text-xs text-muted truncate">{desc}</p>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2 w-2 rounded-full shrink-0 ${
+                            svc.last_status === 'up'
+                              ? 'bg-emerald-400'
+                              : svc.last_status === 'down'
+                                ? 'bg-rose-500'
+                                : 'bg-slate-500'
+                          }`}
+                        />
+                        <span className="font-medium text-sm truncate group-hover:text-accent">
+                          {svc.name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted truncate mt-1">
+                        {svc.group_name || svc.url}
+                      </p>
                     </div>
-                  </Link>
+                    <ExternalLink className="h-4 w-4 text-muted group-hover:text-accent shrink-0" />
+                  </a>
                 ))}
               </div>
             )}
           </Card>
-        )}
 
-        {settings.show_notes_widget && (
-          <Card title="Quick Notes" subtitle="Short operational reminders">
-            {canWriteNotes && (
-              <form onSubmit={handleAddNote} className="flex gap-2 mb-4">
-                <input
-                  type="text"
-                  maxLength={500}
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder="Add a note..."
-                  className="flex-1 min-w-0 rounded-xl border border-border bg-bg px-3 py-2 text-sm focus:outline-none focus:border-accent"
-                />
-                <Button type="submit" disabled={noteBusy || !noteInput.trim()} className="px-3">
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </form>
-            )}
-            {noteError && <p className="text-xs text-rose-300 mb-2">{noteError}</p>}
-            {notes.length === 0 ? (
-              <EmptyState
-                title="No quick notes yet"
-                description="Capture reminders or maintenance notes here."
-              />
-            ) : (
-              <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {notes.map((n) => (
-                  <li
-                    key={n.id}
-                    className="flex items-start justify-between gap-2 rounded-xl border border-border bg-surface-elevated/50 px-3 py-2.5 text-sm"
+          {widgets.length > 0 && (
+            <Card
+              title="Integration Widgets"
+              subtitle="Live telemetry from configured adapters"
+              action={
+                <Link to="/integrations" className="text-xs text-accent hover:underline">
+                  Manage
+                </Link>
+              }
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {widgets.map((w) => (
+                  <div
+                    key={w.integration_id}
+                    className="rounded-2xl border border-border bg-surface-elevated/50 p-4 space-y-2.5"
                   >
-                    <div className="min-w-0">
-                      <p className="break-words">{n.content}</p>
-                      <p className="text-[11px] text-muted mt-1">{n.author}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Layers className="h-4 w-4 text-accent shrink-0" />
+                        <span className="font-semibold text-sm truncate">{w.name}</span>
+                      </div>
+                      <Badge variant={w.status === 'ok' ? 'ok' : 'error'}>{w.status}</Badge>
                     </div>
-                    {canWriteNotes && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteNote(n.id)}
-                        aria-label="Delete note"
-                        className="p-1 text-muted hover:text-rose-300 cursor-pointer shrink-0"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </li>
+                    <div className="grid grid-cols-2 gap-2">
+                      {w.metrics.map((m) => (
+                        <div key={m.label} className="rounded-xl bg-bg/60 px-3 py-2">
+                          <div className="text-[10px] text-muted truncate">{m.label}</div>
+                          <div className="text-sm font-bold tabular-nums">{m.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
+            </Card>
+          )}
+        </div>
+
+        {/* Right Column: Hosts + Quick Notes */}
+        <div className="space-y-6">
+          <Card
+            title="Node Telemetry"
+            subtitle="Live host resource usage"
+            action={
+              <Link to="/monitor" className="text-xs text-accent hover:underline">
+                Details
+              </Link>
+            }
+          >
+            {hosts.length === 0 ? (
+              <p className="text-xs text-muted">No monitored hosts configured.</p>
+            ) : (
+              <div className="space-y-3">
+                {hosts.slice(0, 3).map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-2xl border border-border bg-surface-elevated/50 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold truncate">{h.name}</span>
+                      <Badge variant={h.latest?.online ? 'ok' : 'error'}>
+                        {h.latest?.online ? 'online' : 'offline'}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                      <div className="rounded-xl bg-bg/60 p-2">
+                        <Cpu className="h-3.5 w-3.5 mx-auto text-accent mb-1" />
+                        <span className="font-bold tabular-nums">
+                          {h.latest?.cpu_pct != null ? `${h.latest.cpu_pct.toFixed(0)}%` : '—'}
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-bg/60 p-2">
+                        <MemoryStick className="h-3.5 w-3.5 mx-auto text-accent mb-1" />
+                        <span className="font-bold tabular-nums">
+                          {h.latest?.mem_pct != null ? `${h.latest.mem_pct.toFixed(0)}%` : '—'}
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-bg/60 p-2">
+                        <HardDrive className="h-3.5 w-3.5 mx-auto text-accent mb-1" />
+                        <span className="font-bold tabular-nums">
+                          {h.latest?.disk_pct != null ? `${h.latest.disk_pct.toFixed(0)}%` : '—'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </Card>
-        )}
+
+          {settings.show_notes_widget && (
+            <Card title="Quick Notes" subtitle="Scratchpad synced with homelab">
+              <div className="space-y-3">
+                {canWriteNotes && (
+                  <form onSubmit={handleAddNote} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={noteInput}
+                      onChange={(e) => setNoteInput(e.target.value)}
+                      placeholder="Add a quick note..."
+                      className="flex-1 rounded-xl border border-border bg-bg px-3 py-2 text-xs focus:outline-none focus:border-accent"
+                    />
+                    <Button type="submit" disabled={noteBusy || !noteInput.trim()}>
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                  </form>
+                )}
+
+                {noteError && <p className="text-xs text-rose-400">{noteError}</p>}
+
+                {notes.length === 0 ? (
+                  <p className="text-xs text-muted">No quick notes yet.</p>
+                ) : (
+                  <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {notes.map((n) => (
+                      <li
+                        key={n.id}
+                        className="rounded-xl border border-border bg-surface-elevated/50 px-3 py-2 flex items-start justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs text-text break-words">{n.content}</p>
+                          <p className="text-[10px] text-muted mt-1">{n.author}</p>
+                        </div>
+                        {canWriteNotes && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteNote(n.id)}
+                            aria-label="Delete note"
+                            className="p-1 rounded-lg text-muted hover:text-rose-400 cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </Card>
+          )}
+        </div>
       </div>
+
+      {/* Shortcuts */}
+      {settings.show_shortcuts_widget && (
+        <Card title="Quick Navigation" subtitle="Jump directly to Homelab OS modules">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {filteredShortcuts.map(({ to, label, desc, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className="rounded-2xl border border-border bg-surface-elevated/50 hover:border-accent/60 p-4 space-y-1.5 transition-colors"
+              >
+                <Icon className="h-4 w-4 text-accent" />
+                <div className="text-sm font-semibold">{label}</div>
+                <div className="text-xs text-muted">{desc}</div>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
