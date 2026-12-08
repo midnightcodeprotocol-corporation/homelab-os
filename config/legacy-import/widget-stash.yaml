@@ -1,0 +1,85 @@
+Tailscale (STB Gate):
+  type: tailscale
+  deviceid: '{{HOMEPAGE_VAR_TAILSCALE_DEVICE_ID}}'
+  key: '{{HOMEPAGE_VAR_TAILSCALE_KEY}}'
+Portainer (Pusat):
+  type: portainer
+  url: http://192.168.1.3:9000
+  env: 1
+  key: '{{HOMEPAGE_VAR_PORTAINER_KEY}}'
+TrueNAS (VM201):
+  type: truenas
+  url: http://192.168.1.11
+  key: '{{HOMEPAGE_VAR_TRUENAS_KEY}}'
+Backup Server (VM203):
+  type: proxmoxbackupserver
+  url: https://192.168.1.13:8007
+  username: '{{HOMEPAGE_VAR_PBS_USER}}'
+  password: '{{HOMEPAGE_VAR_PBS_SECRET}}'
+Grafana:
+  type: grafana
+  url: http://192.168.1.21:3000
+  username: '{{HOMEPAGE_VAR_GRAFANA_USER}}'
+  password: '{{HOMEPAGE_VAR_GRAFANA_PASS}}'
+Gotify:
+  type: gotify
+  url: http://192.168.1.21:8080
+  key: '{{HOMEPAGE_VAR_GOTIFY_KEY}}'
+Beszel:
+  type: beszel
+  url: http://192.168.1.21:8090
+  username: '{{HOMEPAGE_VAR_BESZEL_USER}}'
+  password: '{{HOMEPAGE_VAR_BESZEL_PASS}}'
+Nginx Proxy Manager:
+  type: npm
+  url: http://192.168.1.22:81
+  username: '{{HOMEPAGE_VAR_NPM_USER}}'
+  password: '{{HOMEPAGE_VAR_NPM_PASS}}'
+NetAlertX:
+  type: netalertx
+  url: http://192.168.1.22:20211
+  key: '{{HOMEPAGE_VAR_NETALERTX_KEY}}'
+Immich (CT107):
+  type: immich
+  url: http://192.168.1.25:2283
+  version: 2
+  key: '{{HOMEPAGE_VAR_IMMICH_KEY}}'
+qBittorrent (CT109):
+  type: qbittorrent
+  url: http://192.168.1.27:8080
+  username: '{{HOMEPAGE_VAR_QBIT_USER}}'
+  password: '{{HOMEPAGE_VAR_QBIT_PASS}}'
+Prowlarr:
+  type: prowlarr
+  url: http://192.168.1.32:9696
+  key: '{{HOMEPAGE_VAR_PROWLARR_KEY}}'
+Radarr:
+  type: radarr
+  url: http://192.168.1.32:7878
+  key: '{{HOMEPAGE_VAR_RADARR_KEY}}'
+Sonarr:
+  type: sonarr
+  url: http://192.168.1.32:8989
+  key: '{{HOMEPAGE_VAR_SONARR_KEY}}'
+Gitea:
+  type: gitea
+  url: http://192.168.1.31:3000
+  key: '{{HOMEPAGE_VAR_GITEA_KEY}}'
+Jellyfin:
+  type: customapi
+  url: http://192.168.1.111:8096/Items/Counts
+  refreshInterval: 60000
+  headers:
+    Authorization: MediaBrowser Token="{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+  mappings:
+  - field: MovieCount
+    label: Film
+  - field: SeriesCount
+    label: Serial
+  - field: EpisodeCount
+    label: Episode
+Speedtest Tracker:
+  type: speedtest
+  url: http://192.168.1.21:8765
+  version: 2
+  key: '{{HOMEPAGE_VAR_SPEEDTEST_KEY}}'

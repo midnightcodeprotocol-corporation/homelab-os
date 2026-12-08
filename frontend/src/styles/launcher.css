@@ -1,0 +1,767 @@
+.launcher-root {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+
+  /* Palette. Foreground mixes derive from the preset text token so light
+     presets never inherit hardcoded white text, and dark presets stay legible. */
+  --launcher-fg: var(--color-text);
+  --launcher-card-alpha: 0.62;
+  --launcher-tile-alpha: 0.08;
+  --launcher-blur: 20px;
+  --launcher-scrim: rgba(10, 12, 16, 0.45);
+  --launcher-overlay: color-mix(in srgb, var(--color-bg) 62%, transparent);
+  --launcher-chrome-bg: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  --launcher-tile-bg: color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  --launcher-tile-hover: color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+  --launcher-card-bg: color-mix(in srgb, var(--color-surface) calc(var(--launcher-card-alpha) * 100%), transparent);
+  isolation: isolate;
+}
+
+:root[data-theme='light'] .launcher-root {
+  --launcher-scrim: rgba(8, 13, 20, 0.18);
+  --launcher-card-alpha: 0.9;
+  --launcher-chrome-bg: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --launcher-tile-bg: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  --launcher-tile-hover: color-mix(in srgb, var(--color-surface-elevated) 96%, transparent);
+  --launcher-card-bg: color-mix(in srgb, var(--color-surface) 94%, transparent);
+}
+
+.launcher-header {
+  position: relative;
+  z-index: 2;
+}
+
+.launcher-header-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 10%, transparent);
+  border-radius: 1.25rem;
+  background: var(--launcher-chrome-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 10%, transparent);
+  overflow: visible;
+}
+
+.launcher-brand,
+.launcher-header-actions,
+.launcher-header-action {
+  display: inline-flex;
+  align-items: center;
+}
+
+.launcher-brand {
+  min-width: 0;
+  gap: 0.65rem;
+  color: color-mix(in srgb, var(--launcher-fg) 92%, transparent);
+}
+
+.launcher-brand > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.launcher-brand strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  letter-spacing: -0.01em;
+}
+
+.launcher-brand small {
+  margin-top: 0.2rem;
+  color: color-mix(in srgb, var(--launcher-fg) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.launcher-brand-mark,
+.launcher-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 12%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--launcher-fg) 6%, transparent);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.launcher-header-action {
+  color: color-mix(in srgb, var(--launcher-fg) 82%, transparent);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.launcher-header-action:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, color-mix(in srgb, var(--launcher-fg) 20%, transparent));
+  background: color-mix(in srgb, var(--launcher-fg) 11%, transparent);
+  color: var(--launcher-fg);
+}
+
+.launcher-header-actions {
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.launcher-clock-block {
+  min-width: 10rem;
+}
+
+.launcher-density-minimal .launcher-shell {
+  max-width: 74rem;
+}
+
+.launcher-density-full .launcher-shell {
+  max-width: 100%;
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+/* Staggered spring entrance */
+@keyframes launcher-bento-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.launcher-animate-in {
+  animation: launcher-bento-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.launcher-glass {
+  background: var(--launcher-card-bg);
+  backdrop-filter: blur(var(--launcher-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--launcher-blur)) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 12%, transparent);
+  transition:
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
+}
+
+.launcher-glass-interactive:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, color-mix(in srgb, var(--launcher-fg) 20%, transparent));
+  transform: translateY(-1px);
+}
+
+.launcher-glass-strong {
+  background: color-mix(in srgb, var(--color-surface) 93%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 12%, transparent);
+}
+
+.launcher-settings-panel {
+  border-color: color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+}
+
+.launcher-settings-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.launcher-settings-input {
+  border: 1px solid var(--color-border);
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--color-text);
+}
+
+.launcher-settings-input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.75;
+}
+
+.launcher-settings-link {
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  color: var(--color-text);
+}
+
+.launcher-settings-link:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+  background: var(--color-surface-elevated);
+}
+
+:root[data-theme='light'] .launcher-settings-panel {
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme='light'] .launcher-settings-input {
+  background: var(--color-bg);
+}
+
+.launcher-tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--launcher-tile-bg);
+  backdrop-filter: blur(var(--launcher-blur));
+  -webkit-backdrop-filter: blur(var(--launcher-blur));
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.launcher-tile:hover,
+.launcher-tile:focus-visible {
+  background: var(--launcher-tile-hover);
+  border-color: color-mix(in srgb, var(--launcher-fg) 20%, transparent);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+}
+
+.launcher-pill {
+  background: var(--launcher-tile-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease,
+    color 150ms ease;
+}
+
+.launcher-pill:hover {
+  background: var(--launcher-tile-hover);
+  transform: translateY(-1px);
+}
+
+.launcher-pill-active {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  color: var(--launcher-fg);
+}
+
+.launcher-stage {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.launcher-center {
+  width: 100%;
+  max-width: 1040px;
+  justify-self: center;
+}
+
+.launcher-rail {
+  display: none;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.launcher-search {
+  min-height: 54px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 12%, transparent), 0 0 0 1px color-mix(in srgb, var(--launcher-fg) 3%, transparent);
+}
+
+.launcher-service-grid {
+  display: grid;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.launcher-service-grid > a {
+  min-width: 0;
+}
+
+.launcher-service-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.launcher-category-list {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.launcher-category-list::-webkit-scrollbar {
+  display: none;
+}
+
+.launcher-category-list button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.launcher-display-switcher {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.launcher-shortcut-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--launcher-chrome-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--launcher-fg) 10%, transparent);
+}
+
+.launcher-shortcut-count {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--launcher-fg) 88%, transparent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.launcher-service-grid:not(.launcher-service-row):not(.launcher-service-compact) > a {
+  height: 112px;
+  border-radius: 18px;
+  padding: 0.75rem;
+}
+
+.launcher-service-grid:not(.launcher-service-row):not(.launcher-service-compact) > a > div {
+  height: 2.5rem;
+  width: 2.5rem;
+}
+
+.launcher-service-grid:not(.launcher-service-row):not(.launcher-service-compact) > a > div img {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+@media (min-width: 640px) {
+   .launcher-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .launcher-density-balanced .launcher-stage,
+  .launcher-density-full .launcher-stage {
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) minmax(190px, 220px);
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .launcher-density-minimal .launcher-stage {
+    grid-template-columns: minmax(0, 900px);
+    justify-content: center;
+  }
+
+  .launcher-density-balanced .launcher-center {
+    max-width: 960px;
+  }
+
+  .launcher-density-full .launcher-center {
+    max-width: none;
+  }
+
+  .launcher-rail { display: flex; }
+
+  .launcher-service-grid:not(.launcher-service-row) {
+    grid-template-columns: repeat(var(--launcher-service-columns), minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .launcher-density-balanced .launcher-stage-center-only {
+    grid-template-columns: minmax(0, 1080px);
+    justify-content: center;
+  }
+
+  .launcher-density-full .launcher-stage-center-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1279px) {
+  .launcher-density-minimal .launcher-stage,
+  .launcher-density-balanced .launcher-stage,
+  .launcher-density-full .launcher-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .launcher-rail { display: none; }
+}
+
+@media (max-width: 639px) {
+  .launcher-header-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem;
+  }
+
+  .launcher-clock-block {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    order: -1;
+  }
+
+  .launcher-brand {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .launcher-header-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .launcher-service-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .launcher-display-switcher {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+}
+
+.launcher-service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.launcher-service-row > a {
+  width: 100%;
+  min-height: 4.25rem;
+}
+
+.launcher-service-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.launcher-service-compact > a {
+  width: 100%;
+  min-height: 3.25rem;
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .launcher-service-grid:not(.launcher-service-row) {
+    grid-template-columns: repeat(var(--launcher-service-columns), minmax(0, 1fr));
+  }
+}
+
+:root[data-theme='light'] .launcher-root {
+  --launcher-scrim: rgba(8, 13, 20, 0.3);
+}
+
+:root[data-theme='light'] .launcher-root .launcher-header-bar {
+  background: var(--launcher-chrome-bg);
+  border-color: color-mix(in srgb, var(--launcher-fg) 18%, transparent);
+}
+
+.font-dotmatrix {
+  font-family: var(--font-heading, 'DotGothic16'), var(--font-mono), monospace;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--color-bg) 45%, transparent);
+}
+
+@keyframes launcher-colon-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.launcher-colon-blink {
+  animation: launcher-colon-blink 1s steps(1, end) infinite;
+}
+
+.launcher-status-up {
+  background-color: #22c55e;
+}
+
+.launcher-status-down {
+  background-color: #ef4444;
+}
+
+.launcher-scrim {
+  background: var(--launcher-scrim);
+}
+
+.launcher-micro-label {
+  color: color-mix(in srgb, var(--launcher-fg) 78%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Buttons that receive a foreground-mix hover must resolve the variable in
+   the same rule: it is only defined on .launcher-root. */
+.launcher-root .hover\:text-\[color\:var\(--launcher-fg\)\]:hover,
+.launcher-root .group:hover .group-hover\:text-\[color\:var\(--launcher-fg\)\] {
+  color: var(--launcher-fg);
+}
+
+/* App Hub shell variants selected by the active preset. `data-shell` lives on
+   :root, so these rules are scoped to the launcher root. The launcher always
+   owns its own navigation; the variant reshapes its chrome, header and width
+   instead of swapping the app shell. */
+:root[data-shell='command'] .launcher-root .launcher-header-bar {
+  border-radius: 0;
+  border-width: 0 0 1px;
+}
+
+:root[data-shell='command'] .launcher-root .launcher-brand-mark {
+  border-radius: 0.3rem;
+}
+
+:root[data-shell='command'] .launcher-root .launcher-center {
+  max-width: 1280px;
+}
+
+:root[data-shell='command'] .launcher-root .launcher-shortcut-heading {
+  border-radius: 0;
+}
+
+:root[data-shell='command'] .launcher-root .launcher-micro-label {
+  letter-spacing: 0.12em;
+}
+
+:root[data-shell='editorial'] .launcher-root .launcher-center {
+  max-width: 860px;
+  gap: 1.75rem;
+}
+
+:root[data-shell='editorial'] .launcher-root .launcher-header-bar {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-shell='editorial'] .launcher-root .launcher-brand strong {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+:root[data-shell='editorial'] .launcher-root .launcher-shortcut-heading,
+:root[data-shell='editorial'] .launcher-root .launcher-service-controls > .launcher-glass {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-shell='editorial'] .launcher-root .launcher-shortcut-heading {
+  border-bottom: 1px solid color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+  border-radius: 0;
+}
+
+:root[data-shell='immersive'] .launcher-root .launcher-header-bar {
+  min-height: 3.5rem;
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+}
+
+:root[data-shell='immersive'] .launcher-root .launcher-header {
+  padding-top: 0.5rem;
+}
+
+:root[data-shell='immersive'] .launcher-root .launcher-center {
+  max-width: none;
+}
+
+/* data-card hook for App Hub glass surfaces: the same preset component
+   variants that style .tactile-card also shape launcher widgets. */
+:root[data-card='flat'] .launcher-glass {
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-card='outline'] .launcher-glass {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+  box-shadow: none;
+}
+
+:root[data-card='glass'] .launcher-glass {
+  background: color-mix(in srgb, var(--color-surface) 44%, transparent);
+  border-color: color-mix(in srgb, var(--launcher-fg) 12%, transparent);
+  box-shadow: none;
+}
+
+:root[data-card='elevated'] .launcher-glass {
+  background: color-mix(in srgb, var(--color-surface-elevated) 92%, transparent);
+  border-color: color-mix(in srgb, var(--launcher-fg) 10%, transparent);
+  box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--color-bg) 85%, transparent);
+}
+
+.launcher-rail, .launcher-center > * { min-width: 0; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher-animate-in,
+  .launcher-colon-blink {
+    animation: none;
+    opacity: 1;
+  }
+
+  .launcher-tile,
+  .launcher-pill,
+  .launcher-glass {
+    transition: none;
+  }
+
+  .launcher-tile:hover,
+  .launcher-tile:focus-visible,
+  .launcher-glass-interactive:hover {
+    transform: none;
+  }
+}
+
+:root[data-perf-no-blur='true'] .launcher-glass,
+:root[data-perf-no-blur='true'] .launcher-glass-strong,
+:root[data-perf-no-blur='true'] .launcher-tile,
+:root[data-perf-no-blur='true'] .launcher-header-bar,
+:root[data-perf-no-blur='true'] .launcher-shortcut-heading,
+:root[data-perf-low='true'] .launcher-glass,
+:root[data-perf-low='true'] .launcher-glass-strong,
+:root[data-perf-low='true'] .launcher-tile,
+:root[data-perf-low='true'] .launcher-header-bar,
+:root[data-perf-low='true'] .launcher-shortcut-heading {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-perf-no-pulse='true'] .launcher-colon-blink,
+:root[data-perf-low='true'] .launcher-colon-blink {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* App Hub Presets — per-preset surfaces, not just colours. */
+:root[data-preset='app-hub:app-directory'] .launcher-root .launcher-glass,
+:root[data-preset='app-hub:app-directory'] .launcher-root .launcher-tile,
+:root[data-preset='app-hub:app-directory'] .launcher-root .launcher-header-bar,
+:root[data-preset='app-hub:app-directory'] .launcher-root .launcher-shortcut-heading {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  border-color: color-mix(in srgb, var(--launcher-fg) 12%, transparent);
+  box-shadow: none;
+  border-radius: 4px;
+}
+
+:root[data-preset='app-hub:obsidian-bento'] .launcher-root .launcher-glass,
+:root[data-preset='app-hub:obsidian-bento'] .launcher-root .launcher-tile,
+:root[data-preset='app-hub:obsidian-bento'] .launcher-root .launcher-header-bar {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border-color: color-mix(in srgb, var(--launcher-fg) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 5%, transparent),
+    0 8px 20px color-mix(in srgb, var(--color-bg) 55%, transparent);
+  border-radius: 10px;
+}
+
+:root[data-preset='app-hub:tactile-console'] .launcher-root .launcher-tile {
+  background: color-mix(in srgb, var(--color-surface-elevated) 88%, transparent);
+  border: 2px solid color-mix(in srgb, var(--launcher-fg) 14%, transparent);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--launcher-fg) 8%, transparent),
+    0 4px 0 color-mix(in srgb, var(--color-bg) 55%, transparent);
+  border-radius: 12px;
+}
+
+:root[data-preset='app-hub:tactile-console'] .launcher-root .launcher-tile:hover,
+:root[data-preset='app-hub:tactile-console'] .launcher-root .launcher-tile:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 26%, transparent);
+  transform: translateY(-1px);
+}
+
+:root[data-preset='app-hub:pipeline-topology'] .launcher-root .launcher-tile {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 32%, var(--launcher-fg) 18%);
+  border-radius: 6px;
+}
+
+:root[data-preset='app-hub:pipeline-topology'] .launcher-root .launcher-header-bar {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+:root[data-preset='app-hub:glass-wallpaper'] .launcher-root .launcher-glass {
+  background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+}
+
+/* Preset tile variants */
+:root[data-tile='solid'] .launcher-tile {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border-color: var(--color-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-tile='outline'] .launcher-tile {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-tile='dashed'] .launcher-tile {
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--color-text) 24%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-tile='glow'] .launcher-tile {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--launcher-fg) 8%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+:root[data-tile='glass'] .launcher-tile {
+  background: color-mix(in srgb, var(--color-surface) 24%, transparent);
+  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}

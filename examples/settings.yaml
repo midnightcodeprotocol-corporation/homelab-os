@@ -1,0 +1,6 @@
+# Contoh generik settings.yaml
+title: Homelab OS
+layout:
+  Infrastruktur:
+    style: row
+    columns: 3

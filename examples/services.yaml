@@ -1,0 +1,28 @@
+# Contoh generik services.yaml untuk rilis open-source (tanpa IP pribadi)
+- Infrastruktur:
+    - Router / Gateway:
+        icon: router.png
+        href: http://192.168.1.1
+        description: Gateway jaringan utama
+        ping: 192.168.1.1
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: http://192.168.1.2:3000
+        description: DNS & Ad Blocker
+        siteMonitor: http://192.168.1.2:3000
+        widget:
+          type: adguard
+          url: http://192.168.1.2:3000
+          username: '{{HOMEPAGE_VAR_ADGUARD_USER}}'
+          password: '{{HOMEPAGE_VAR_ADGUARD_PASS}}'
+    - Proxmox VE:
+        icon: proxmox.png
+        href: https://192.168.1.10:8006
+        description: Virtualisasi & LXC
+        siteMonitor: https://192.168.1.10:8006
+        widget:
+          type: proxmox
+          url: https://192.168.1.10:8006
+          username: '{{HOMEPAGE_VAR_PVE_USER}}'
+          password: '{{HOMEPAGE_VAR_PVE_SECRET}}'
+          node: '{{HOMEPAGE_VAR_PVE_NODE}}'

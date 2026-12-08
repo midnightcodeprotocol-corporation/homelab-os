@@ -1,0 +1,50 @@
+# Diagram jaringan. parent = id perangkat induk. planned: true = belum terpasang (garis putus-putus).
+# guests: true = semua layanan ber-IP lain ditampilkan sebagai VM/CT di bawah perangkat ini.
+# port (opsional) = port TCP untuk cek status bila perangkat tidak punya kartu layanan.
+- id: internet
+  name: Internet
+  type: cloud
+- id: receiver
+  name: IndiHome TL-WR840N
+  ip: 10.0.0.1
+  type: router
+  parent: internet
+  note: Penerima internet (subnet 10.0.0.x)
+- id: mikrotik
+  name: MikroTik RB750GL
+  ip: 192.168.1.1
+  type: router
+  parent: receiver
+  note: Gateway L3, RouterOS 6.49
+- id: ap
+  name: TL-WR842N (AP)
+  ip: 192.168.1.2
+  type: wifi
+  parent: mikrotik
+  note: Access point
+- id: switch
+  name: Switch LiteWave LS1005
+  type: switch
+  parent: mikrotik
+  note: Unmanaged, tanpa IP
+- id: omada
+  name: Switch TP-Link ES208G v1.0
+  ip: 192.168.1.250
+  type: switch
+  parent: mikrotik
+  port: 80
+  note: Adopted ke Omada CT101 (DHCP .250, saran statis .41)
+- id: stb
+  name: STB HG680 (Armbian)
+  ip: 192.168.1.3
+  type: server
+  parent: switch
+  note: AdGuard, Tailscale, Homepage, Homelab OS
+- id: pve
+  name: Mini PC Proxmox (M710q)
+  ip: 192.168.1.10
+  type: server
+  parent: switch
+  guests: true
+  port: 8006
+  note: VM & CT berjalan di sini

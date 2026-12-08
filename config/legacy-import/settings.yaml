@@ -1,0 +1,83 @@
+title: Homelab OS
+description: Pusat kendali homelab Surabaya
+language: id
+theme: dark
+color: slate
+cardBlur: xl
+iconStyle: gradient
+headerStyle: boxedWidgets
+statusStyle: dot
+useEqualHeights: true
+fiveColumns: false
+hideVersion: true
+target: _blank
+disableCollapse: false
+showStats: true
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+  showSearchSuggestions: true
+  provider: custom
+  url: http://192.168.1.26:8080/search?q=
+  target: _blank
+layout:
+  Akses Cepat:
+    tab: Beranda
+    style: row
+    columns: 4
+    icon: mdi-rocket-launch
+  Pusat Kendali:
+    tab: Beranda
+    style: row
+    columns: 5
+    icon: mdi-view-dashboard
+  Network & Gateway:
+    tab: Infrastruktur
+    style: row
+    columns: 4
+  STB Services:
+    tab: Infrastruktur
+    style: row
+    columns: 4
+  Proxmox & Management:
+    tab: Infrastruktur
+    style: row
+    columns: 3
+  Hardware Monitoring:
+    tab: Monitoring
+    style: row
+    columns: 4
+  Network Monitoring:
+    tab: Monitoring
+    style: row
+    columns: 4
+  Media & Cloud:
+    tab: Media & Cloud
+    style: row
+    columns: 4
+  Media Automation:
+    tab: Media & Cloud
+    style: row
+    columns: 3
+  AI Stack:
+    tab: AI & Dev
+    style: row
+    columns: 4
+  Programming & Dev:
+    tab: AI & Dev
+    style: row
+    columns: 3
+  Productivity & Public:
+    tab: Apps
+    style: row
+    columns: 4
+  Maintenance:
+    tab: Apps
+    style: row
+    columns: 4
+  Rencana (Belum Aktif):
+    tab: Rencana
+    style: row
+    columns: 4
+    initiallyCollapsed: true
+    icon: mdi-clock-outline
