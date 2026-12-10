@@ -1,0 +1,7 @@
+- name: Mini PC (Proxmox)
+  mac: ''
+  ip: 192.168.1.10
+  broadcast: 192.168.1.255
+  port: 8006
+  shutdown: proxmox
+  pve_node: pve 1

@@ -1,0 +1,24 @@
+name: homelab-os
+
+services:
+  homelab-os:
+    build:
+      context: .
+      dockerfile: Dockerfile.v2
+    container_name: homelab-os-v2
+    restart: unless-stopped
+    # Host networking enables Wake-on-LAN UDP broadcast and LAN service probing.
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      HOMELAB_TIMEZONE: ${HOMELAB_TIMEZONE:-Asia/Jakarta}
+      HOMELAB_DATA_DIR: /data
+      HOMELAB_STATIC_DIR: /app/static
+      HOMELAB_COOKIE_SECURE: ${HOMELAB_COOKIE_SECURE:-false}
+    volumes:
+      - homelab_os_data:/data
+
+volumes:
+  homelab_os_data:

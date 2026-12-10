@@ -1,0 +1,458 @@
+# Dikelola Homelab OS (/admin). Komentar tidak dipertahankan.
+- Akses Cepat:
+  - Proxmox:
+      icon: proxmox.png
+      href: https://192.168.1.10:8006/
+      description: Hypervisor utama
+      siteMonitor: https://192.168.1.10:8006/
+  - TrueNAS:
+      icon: truenas.png
+      href: http://192.168.1.11/
+      description: Penyimpanan & share
+      siteMonitor: http://192.168.1.11/
+  - AdGuard:
+      icon: adguard-home.png
+      href: http://192.168.1.3/
+      description: DNS & pemblokir iklan
+      siteMonitor: http://192.168.1.3/
+  - Jellyfin Player:
+      icon: jellyfin.png
+      href: http://192.168.1.111:8096/
+      description: Tonton film & serial
+      siteMonitor: http://192.168.1.111:8096/
+  - Immich Foto:
+      icon: immich.png
+      href: http://192.168.1.25:2283
+      description: Galeri foto
+      siteMonitor: http://192.168.1.25:2283
+  - Grafana Panel:
+      icon: grafana.png
+      href: http://192.168.1.21:3000
+      description: Dasbor metrik
+      siteMonitor: http://192.168.1.21:3000
+  - Uptime Status:
+      icon: uptime-kuma.png
+      href: http://192.168.1.21:3001
+      description: Status layanan
+      siteMonitor: http://192.168.1.21:3001
+  - Omada Cloud:
+      icon: tp-link.png
+      href: https://omada.tplinkcloud.com
+      description: Controller cloud switch & AP (ubah alamat di Admin bila beda region)
+- Pusat Kendali:
+  - Status Pusat:
+      icon: mdi-view-dashboard
+      href: http://192.168.1.3:8088/
+      description: Ringkasan seluruh layanan
+      widget:
+        type: customapi
+        url: http://192.168.1.3:8088/api/kpi
+        refreshInterval: 30000
+        mappings:
+        - field: online
+          label: Online
+        - field: down
+          label: Down
+        - field: latency
+          label: Latensi
+          suffix: ' ms'
+        - field: cpu
+          label: CPU
+          suffix: ' %'
+        - field: ram
+          label: RAM
+          suffix: ' %'
+  - Homelab OS (Admin):
+      icon: mdi-cog-box
+      href: http://192.168.1.3:8088/admin
+      description: Atur layanan, berkas, .env, backup
+      siteMonitor: http://192.168.1.3:8088
+  - Monitor Node:
+      icon: mdi-chart-line
+      href: http://192.168.1.3:8088/monitor
+      description: Suhu, CPU, RAM & jaringan (STB, PVE, node lain)
+  - Pengaturan & Tema:
+      icon: mdi-palette
+      href: http://192.168.1.3:8088/settings
+      description: Latar belakang, tema, akun & pasang aplikasi
+  - Kiosk Layar Utama:
+      icon: mdi-monitor-dashboard
+      href: http://192.168.1.3:8088/kiosk
+      description: Tampilan penuh untuk layar tetap
+  - Peta Jaringan & IP:
+      icon: mdi-lan
+      href: http://192.168.1.3:8088/network
+      description: Diagram topologi, IP, port, dan status
+  - Daya & Wake-on-LAN:
+      icon: mdi-power
+      href: http://192.168.1.3:8088/power
+      description: Nyalakan / matikan mini PC Proxmox
+  - Tulis Catatan:
+      icon: mdi-note-edit
+      href: http://192.168.1.3:8088/runbooks/new
+      description: Buat catatan baru
+  - Catatan & Runbook:
+      icon: mdi-notebook
+      href: http://192.168.1.3:8088/runbooks
+      description: Catatan, runbook & SOP
+- Network & Gateway:
+  - TP-Link Router:
+      icon: tp-link.png
+      href: http://192.168.1.1
+      description: Router ISP (subnet 192.168.1.x)
+      ping: 192.168.1.1
+  - TP-Link AP:
+      icon: tp-link.png
+      href: http://192.168.1.2
+      description: Access Point Wi-Fi LAN
+      siteMonitor: http://192.168.1.2
+  - Mikrotik (WinBox):
+      icon: mikrotik.png
+      href: http://192.168.1.1
+      description: Gateway L3 (RouterOS 6, tanpa REST API)
+      ping: 192.168.1.1
+  - Tailscale Console:
+      icon: tailscale.png
+      href: https://console.tailscale.com/admin/machines
+      description: Mesh VPN (akses dari luar rumah)
+  - Panduan Omada:
+      icon: mdi-book-open-variant
+      href: http://192.168.1.3:8088/runbooks/omada-adopsi
+      description: Catatan & checklist adopsi switch Omada
+  - Omada Controller (CT101):
+      icon: tp-link.png
+      href: https://192.168.1.5:8043
+      description: Controller lokal (v5.15, Agent :9001, Beszel :45876)
+      siteMonitor: https://192.168.1.5:8043
+  - Switch ES208G v1.0:
+      icon: tp-link.png
+      href: http://192.168.1.250
+      description: Managed switch (adopted CT101, DHCP .250 / saran .41)
+      ping: 192.168.1.250
+- STB Services:
+  - AdGuard Home (Primary):
+      icon: adguard-home.png
+      href: http://192.168.1.3/
+      description: DNS & pemblokir iklan utama
+      siteMonitor: http://192.168.1.3/
+      widget:
+        type: adguard
+        url: http://192.168.1.3
+        username: '{{HOMEPAGE_VAR_ADGUARD_USER}}'
+        password: '{{HOMEPAGE_VAR_ADGUARD_PASS}}'
+  - Tailscale (STB Gate):
+      icon: tailscale.png
+      href: https://console.tailscale.com/admin/machines
+      description: Gate utama akses luar
+  - Portainer (Pusat):
+      icon: portainer.png
+      href: http://192.168.1.3:9000/
+      description: Portainer pusat, CT memakai Agent
+      siteMonitor: http://192.168.1.3:9000/
+  - Glances (STB):
+      icon: glances.png
+      href: http://192.168.1.3:61208/
+      description: Task manager Linux STB
+      widget:
+        type: glances
+        url: http://192.168.1.3:61208
+        version: 4
+        metric: info
+        chart: false
+- Proxmox & Management:
+  - Proxmox VE:
+      icon: proxmox.png
+      href: https://192.168.1.10:8006/
+      description: Hypervisor Lenovo M710q
+      widget:
+        type: proxmox
+        url: https://192.168.1.10:8006
+        username: '{{HOMEPAGE_VAR_PVE_USER}}'
+        password: '{{HOMEPAGE_VAR_PVE_SECRET}}'
+        node: '{{HOMEPAGE_VAR_PVE_NODE}}'
+  - TrueNAS (VM201):
+      icon: truenas.png
+      href: http://192.168.1.11/
+      description: Storage manager (NFS)
+  - Datacenter Manager (VM202):
+      icon: proxmox.png
+      href: https://192.168.1.12:8443/
+      description: Proxmox Datacenter Manager
+      ping: 192.168.1.12
+  - Backup Server (VM203):
+      icon: proxmox-backup-server.png
+      href: https://192.168.1.13:8007/
+      description: Proxmox Backup Server
+  - AdGuard Home (Secondary, CT102):
+      icon: adguard-home.png
+      href: http://192.168.1.4/
+      description: DNS cadangan
+      siteMonitor: http://192.168.1.4/
+      widget:
+        type: adguard
+        url: http://192.168.1.4
+        username: '{{HOMEPAGE_VAR_ADGUARD2_USER}}'
+        password: '{{HOMEPAGE_VAR_ADGUARD2_PASS}}'
+  - AdGuardHome-Sync (CT102):
+      icon: adguard-home.png
+      href: http://192.168.1.4:8080
+      description: Sinkron DNS STB ke CT102
+      siteMonitor: http://192.168.1.4:8080
+  - Tailscale (CT101):
+      icon: tailscale.png
+      href: https://console.tailscale.com/admin/machines
+      description: Second gate (192.168.1.20)
+      ping: 192.168.1.20
+- Hardware Monitoring:
+  - Grafana:
+      icon: grafana.png
+      href: http://192.168.1.21:3000
+      description: Grafana, Prometheus & Loki
+      siteMonitor: http://192.168.1.21:3000
+  - Uptime Kuma:
+      icon: uptime-kuma.png
+      href: http://192.168.1.21:3001
+      description: Status website & server
+      widget:
+        type: uptimekuma
+        url: http://192.168.1.21:3001
+        slug: '{{HOMEPAGE_VAR_UPTIMEKUMA_SLUG}}'
+  - Gotify:
+      icon: gotify.png
+      href: http://192.168.1.21:8080
+      description: Server notifikasi
+  - Beszel:
+      icon: beszel.png
+      href: http://192.168.1.21:8090
+      description: Monitoring ringan hardware & container
+  - Speedtest Tracker:
+      icon: speedtest-tracker.png
+      href: http://192.168.1.21:8765
+      description: Tes kecepatan internet otomatis
+  - Dozzle:
+      icon: dozzle.png
+      href: http://192.168.1.21:8888
+      description: Log container real-time
+      siteMonitor: http://192.168.1.21:8888
+  - Prometheus:
+      icon: prometheus.png
+      href: http://192.168.1.21:9090
+      description: Database metrik
+      widget:
+        type: prometheus
+        url: http://192.168.1.21:9090
+- Network Monitoring:
+  - Nginx Proxy Manager:
+      icon: nginx-proxy-manager.png
+      href: http://192.168.1.22:81
+      description: Reverse proxy & SSL
+  - NetAlertX:
+      icon: netalertx.png
+      href: http://192.168.1.22:20211
+      description: Deteksi perangkat asing di LAN
+  - SmokePing:
+      icon: smokeping.png
+      href: http://192.168.1.22:8085
+      description: Latensi, jitter, packet loss (termasuk CT101_Omada)
+      siteMonitor: http://192.168.1.22:8085
+  - CrowdSec:
+      icon: crowdsec.png
+      href: https://app.crowdsec.net/
+      description: Deteksi & blokir serangan (cloudflare-bouncer aktif)
+  - GoAccess:
+      icon: goaccess.png
+      href: http://192.168.1.22:7880
+      description: Statistik log NPM
+      siteMonitor: http://192.168.1.22:7880
+- Media & Cloud:
+  - Vaultwarden (CT105):
+      icon: vaultwarden.png
+      href: https://192.168.1.23/
+      description: Password manager
+      ping: 192.168.1.23
+  - Infisical (CT105):
+      icon: infisical.png
+      href: http://192.168.1.23:8085
+      description: Manajemen secret
+      siteMonitor: http://192.168.1.23:8085
+  - Jellyfin:
+      icon: jellyfin.png
+      href: http://192.168.1.111:8096/
+      description: Streaming film, serial, musik
+      siteMonitor: http://192.168.1.111:8096
+  - Immich (CT107):
+      icon: immich.png
+      href: http://192.168.1.25:2283
+      description: Foto & video (backup ponsel)
+  - qBittorrent (CT109):
+      icon: qbittorrent.png
+      href: http://192.168.1.27:8080/
+      description: Torrent via Gluetun VPN
+  - ownCloud OCIS (CT110):
+      icon: owncloud.png
+      href: https://192.168.1.28:9200
+      description: Cloud storage (HTTPS self-signed)
+      ping: 192.168.1.28
+- Media Automation:
+  - Prowlarr:
+      icon: prowlarr.png
+      href: http://192.168.1.32:9696
+      description: Indeks pencarian
+  - Radarr:
+      icon: radarr.png
+      href: http://192.168.1.32:7878
+      description: Koleksi film
+  - Sonarr:
+      icon: sonarr.png
+      href: http://192.168.1.32:8989
+      description: Koleksi serial TV
+- AI Stack:
+  - Open WebUI:
+      icon: open-webui.png
+      href: http://192.168.1.26:3000
+      description: Antarmuka chat AI
+      siteMonitor: http://192.168.1.26:3000
+  - 9Router:
+      icon: mdi-router-wireless
+      href: http://192.168.1.26:20128
+      description: Gateway API AI
+      siteMonitor: http://192.168.1.26:20128
+  - n8n:
+      icon: n8n.png
+      href: http://192.168.1.26:5678
+      description: Otomasi workflow
+      siteMonitor: http://192.168.1.26:5678
+  - SearXNG:
+      icon: searxng.png
+      href: http://192.168.1.26:8080
+      description: Mesin pencari privat
+      siteMonitor: http://192.168.1.26:8080
+  - Ollama:
+      icon: ollama.png
+      href: http://192.168.1.26:11434
+      description: LLM lokal (CPU, port 11434)
+      siteMonitor: http://192.168.1.26:11434
+- Programming & Dev:
+  - Gitea:
+      icon: gitea.png
+      href: http://192.168.1.31:3000
+      description: Git mandiri + Actions
+  - Plane:
+      icon: plane.png
+      href: http://192.168.1.31:8085
+      description: Manajemen proyek agile
+      siteMonitor: http://192.168.1.31:8085
+  - BookStack:
+      icon: bookstack.png
+      href: http://192.168.1.31:6875
+      description: Wiki dokumentasi & SOP
+      siteMonitor: http://192.168.1.31:6875
+  - Code-server:
+      icon: vscode.png
+      href: http://192.168.1.31:8443
+      description: VS Code di browser
+      siteMonitor: http://192.168.1.31:8443
+  - Coder:
+      icon: coder.png
+      href: http://192.168.1.31:7080
+      description: Cloud development environment
+      siteMonitor: http://192.168.1.31:7080
+  - DbGate (CT115):
+      icon: dbgate.png
+      href: http://192.168.1.33:3000
+      description: UI database (PostgreSQL, MariaDB, Valkey)
+      siteMonitor: http://192.168.1.33:3000
+- Productivity & Public:
+  - AFFiNE:
+      icon: affine.png
+      href: http://192.168.1.30:3010
+      description: Catatan & kanban (alternatif Notion)
+      siteMonitor: http://192.168.1.30:3010
+  - OnlyOffice:
+      icon: onlyoffice.png
+      href: http://192.168.1.30:8086
+      description: Suite dokumen, terintegrasi OCIS (dipindah dari :8080)
+      siteMonitor: http://192.168.1.30:8086
+  - Actual Budget:
+      icon: actual-budget.png
+      href: http://192.168.1.30:5006
+      description: Keuangan pribadi
+      siteMonitor: http://192.168.1.30:5006
+  - Kiwix:
+      icon: kiwix.png
+      href: http://192.168.1.30:8081
+      description: Wikipedia offline
+      siteMonitor: http://192.168.1.30:8081
+  - Krokiet:
+      icon: mdi-file-search
+      href: http://192.168.1.30:5800
+      description: Pencari file duplikat NAS
+      siteMonitor: http://192.168.1.30:5800
+  - WordPress:
+      icon: wordpress.png
+      href: http://192.168.1.29:8081
+      description: Situs web utama
+      siteMonitor: http://192.168.1.29:8081
+  - Ghost:
+      icon: ghost.png
+      href: http://192.168.1.29:8082
+      description: Blog & penerbitan
+      siteMonitor: http://192.168.1.29:8082
+  - LinkStack:
+      icon: linkstack.png
+      href: http://192.168.1.29:8083
+      description: Link-in-bio
+      siteMonitor: http://192.168.1.29:8083
+  - Jekyll:
+      icon: jekyll.png
+      href: http://192.168.1.29:8084
+      description: Static site generator
+      siteMonitor: http://192.168.1.29:8084
+  - Umami:
+      icon: umami.png
+      href: http://192.168.1.29:8085
+      description: Analitik website privacy-friendly
+      siteMonitor: http://192.168.1.29:8085
+- Maintenance:
+  - Cupdate (CT116):
+      icon: mdi-update
+      href: http://192.168.1.34:8080
+      description: Pantau rilis image (notifikasi saja)
+      siteMonitor: http://192.168.1.34:8080
+- Rencana (Belum Aktif):
+  - Pocket ID (CT104):
+      icon: pocket-id.png
+      href: http://192.168.1.22:1411/?planned=1
+      description: SSO passkey/OIDC, belum dipasang
+  - Hermes Web UI (CT108):
+      icon: mdi-robot-happy
+      href: http://192.168.1.26:9119/?planned=1
+      description: Saat ini hanya localhost CT108
+  - Stirling-PDF / IT-Tools / Drop (CT117):
+      icon: stirling-pdf.png
+      href: http://192.168.1.35/?planned=1
+      description: Alat PDF, utilitas dev, arsip game
+  - Future Plan (CT118):
+      icon: mdi-clock-outline
+      href: http://192.168.1.36/?planned=1
+      description: Slot cadangan
+  - Home Assistant (VM204):
+      icon: home-assistant.png
+      href: https://192.168.1.14/?planned=1
+      description: Otomasi rumah pintar
+  - k3s + Flux (VM205):
+      icon: kubernetes.png
+      href: https://192.168.1.15/?planned=1
+      description: Kubernetes ringan, GitOps
+  - Debian (VM206):
+      icon: debian-linux.png
+      href: https://192.168.1.16/?planned=1
+      description: VM Linux serbaguna
+  - Windows (VM207):
+      icon: windows.png
+      href: https://192.168.1.17/?planned=1
+      description: VM aplikasi Windows
+  - Cloudflare Tunnel (CT111):
+      icon: cloudflare.png
+      href: https://dash.cloudflare.com/?planned=1
+      description: Akses publik, tunggu domain siap

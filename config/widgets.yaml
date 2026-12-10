@@ -1,0 +1,31 @@
+- greeting:
+    text_size: xl
+    text: Homelab OS
+- datetime:
+    text_size: xl
+    locale: id
+    format:
+      dateStyle: long
+      timeStyle: short
+      hour12: false
+      timeZone: Asia/Jakarta
+- openmeteo:
+    label: Surabaya
+    latitude: -7.2575
+    longitude: 112.7521
+    timezone: Asia/Jakarta
+    units: metric
+    cache: 5
+- resources:
+    label: STB
+    cpu: true
+    memory: true
+    disk: /
+    uptime: true
+    refresh: 3000
+- search:
+    provider: custom
+    url: http://192.168.1.26:8080/search?q=
+    target: _blank
+    focus: true
+    showSearchSuggestions: true

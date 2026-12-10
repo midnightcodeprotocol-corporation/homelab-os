@@ -1,0 +1,9 @@
+- id: stb
+  name: STB (Armbian)
+  type: local
+- id: pve
+  name: Proxmox (M710q)
+  type: proxmox
+  host: 192.168.1.10
+  node: pve
+  prom: 192.168.1.10:9100

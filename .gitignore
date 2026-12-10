@@ -1,0 +1,13 @@
+.env
+os-data/backups/
+backend/.venv/
+backend/data/
+backend/.pytest_cache/
+**/__pycache__/
+*.pyc
+*.db
+*.key
+setup.token
+frontend/node_modules/
+frontend/dist/
+data-local/
