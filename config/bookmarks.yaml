@@ -1,0 +1,62 @@
+- Infrastruktur:
+  - TP-Link Router:
+    - icon: tp-link.png
+      href: http://192.168.1.1
+      abbr: TR
+  - TP-Link AP:
+    - icon: tp-link.png
+      href: http://192.168.1.2
+      abbr: AP
+  - Mikrotik:
+    - icon: mikrotik.png
+      href: http://192.168.1.1
+      abbr: MT
+  - Omada Cloud:
+    - icon: tp-link.png
+      href: https://omada.tplinkcloud.com
+      abbr: OM
+      description: Controller cloud Omada
+  - Tailscale Console:
+    - icon: tailscale.png
+      href: https://console.tailscale.com/admin/machines
+      abbr: TS
+  - Cloudflare Dashboard:
+    - icon: cloudflare.png
+      href: https://dash.cloudflare.com/
+      abbr: CF
+- Referensi Homelab:
+  - Community Scripts:
+    - icon: mdi-script-text-outline
+      href: https://community-scripts.org/
+      abbr: CS
+      description: Katalog skrip instalasi layanan homelab
+  - Proxmox VE Helper-Scripts:
+    - icon: proxmox.png
+      href: https://community-scripts.github.io/ProxmoxVE/
+      abbr: PS
+  - Homepage Docs:
+    - icon: homepage.png
+      href: https://gethomepage.dev/
+      abbr: HP
+  - Dashboard Icons:
+    - icon: mdi-image-multiple
+      href: https://dashboardicons.com/
+      abbr: DI
+  - Docker Hub:
+    - icon: docker.png
+      href: https://hub.docker.com/
+      abbr: DH
+  - GitHub:
+    - icon: github.png
+      href: https://github.com/
+      abbr: GH
+- Remote & Tools:
+  - Wake on LAN (WOL):
+    - icon: mdi-power
+      href: http://192.168.1.3:9000/
+      description: Kirim magic packet dari STB / Termux
+      abbr: WOL
+  - Termux (SSH STB):
+    - icon: mdi-android
+      href: ssh://192.168.1.3
+      abbr: TX

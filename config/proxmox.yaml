@@ -1,0 +1,7 @@
+---
+# Dipakai opsional untuk status VM/CT di service via `proxmoxNode`/`proxmoxVMID`.
+# Buat API Token di PVE: Datacenter > Permissions > API Tokens (role PVEAuditor, Privilege Separation off).
+pve:
+  url: https://192.168.1.10:8006
+  token: "{{HOMEPAGE_VAR_PVE_USER}}"
+  secret: "{{HOMEPAGE_VAR_PVE_SECRET}}"

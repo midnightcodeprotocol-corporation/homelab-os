@@ -1,0 +1,15 @@
+# Contoh generik network.yaml untuk diagram topologi
+- name: Router
+  ip: 192.168.1.1
+  type: router
+  note: Gateway utama
+- name: AdGuard Home
+  ip: 192.168.1.2
+  type: dns
+  parent: Router
+  note: DNS utama
+- name: Proxmox VE
+  ip: 192.168.1.10
+  type: hypervisor
+  parent: Router
+  note: Host VM & LXC

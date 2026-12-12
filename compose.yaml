@@ -1,0 +1,25 @@
+# Homelab OS — Unified Open-Source Homelab Portal & Control Panel
+# Jalankan: docker compose up -d --build
+name: homelab-os
+
+services:
+  homelab-os:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: homelab-os
+    restart: unless-stopped
+    # Mode host dibutuhkan agar paket Wake-on-LAN (broadcast) & cek layanan LAN bekerja optimal.
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      OS_ADMIN_TOKEN: ${OS_ADMIN_TOKEN:-}
+      PROM_URL: ${PROM_URL:-}
+      HOMEPAGE_URL: ${HOMEPAGE_URL:-http://127.0.0.1:8088}
+    volumes:
+      - ./config:/config
+      - ./os-data:/data
+      - ./images:/images:ro
+      - ./.env:/env/.env
